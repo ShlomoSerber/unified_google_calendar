@@ -25,6 +25,7 @@ Then read the documents the task lists. Do not start coding a task without havin
 - **No product code for version-2 features.** Drag and drop, search, keyboard shortcuts, Google Tasks, .ics, autostart, auto-update: do not implement. Focus rings and menu keyboard navigation that `@material/web` brings are not "keyboard shortcuts".
 - **Never run `sudo`, `apt`, `tailscale`, or anything that changes system state.** Ask the user to run it and paste the output. Never modify `~/.config/goa-1.0` or Evolution sources that are not `ugc-*`, except through the app flows described in `docs/06`.
 - **Never act on the user's real Google calendars.** Verify with the local calendar (account `local`) or the debug instance's own data directory. Never send invitations to real people in tests.
+- **No real people, accounts or clients in the repository.** The repository is public. Docs, code, tests, fixtures, mockups and commit messages never name a real client or employer account, a real e-mail address, a real meeting title, a real Meet code or PIN, or a Google account id. Use `someone@example.com`, the fictional companies Acme, Globex and Initech, and the Meet code `abc-defg-hij`. Never commit a dump or screenshot taken from a real account. `bash scripts/check-private.sh` enforces it (pre-commit hook in `.githooks/`, CI, and the local untracked `.private-denylist`); see `docs/99-decisiones.md`, entry 2026-09-30.
 - **Tokens and secrets** never reach the webview, logs, fixtures, or commits. `~/.config/unified-google-calendar/oauth.json` is user-owned and is not read into the repo.
 - **IPC types are mirrored by hand** in `src-tauri/src/commands/types.rs` and `src/types/ipc.ts`. Every change updates both and regenerates fixtures with `cargo test`.
 - **Code and comments in English. Docs in Spanish.** Commit messages in English. Plan tasks used `F<phase>-T<task>: short summary`; the M3 transition uses `M<phase>-T<task>: short summary`; maintenance work uses `fix:`, `docs:` or `chore:` followed by a short summary.
@@ -42,6 +43,7 @@ npm run lint && npm run typecheck && npm test
 node scripts/gen-m3-tokens.mjs            # docs/design/m3/theme.json -> src/styles/{tokens.css,typescale.css,layout.ts,motion.ts,palette.ts}
 node scripts/check-tokens.mjs             # fails if CSS uses a literal value or an undefined token
 bash scripts/check-m3.sh                  # gate of the M3 transition (docs/12 section 7); run it after any UI change
+bash scripts/check-private.sh             # privacy gate: no real e-mails, Meet codes or denylisted names; run `git config core.hooksPath .githooks` once per clone
 bash scripts/measure-ram.sh               # PSS of the running app processes
 bash scripts/check-eds.sh                 # verifies the Evolution Data Server mirror
 bash scripts/bump-version.sh x.y.z        # same version in package.json, tauri.conf.json, Cargo.toml

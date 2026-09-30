@@ -276,6 +276,13 @@ Formato:
 - Motivo: el usuario ve la próxima reunión de forma errática (aparece, se va, vuelve) y quiere la regla simple: la próxima reunión de hoy, o nada.
 - Afecta: `src-tauri/src/tray.rs`, `docs/06` sección 2, `docs/10` sección 3.
 
+## 2026-09-30 — Sin datos reales en el repositorio; volcados de Google borrados e historial reescrito
+- Quién: usuario (decisión) e implementación
+- Fase/tarea: mantenimiento
+- Decisión: (1) El repositorio es público y no contiene datos reales: ni nombres de clientes, ni direcciones de correo, ni títulos de reuniones, ni códigos o PIN de Meet, ni ids de cuentas de Google. En docs, código, tests, fixtures, mockups y mensajes de commit se usan `someone@example.com`, las empresas ficticias Acme, Globex e Initech y el código de Meet `abc-defg-hij`. No se commitea ningún volcado ni captura tomada sobre una cuenta real. (2) Se borraron los volcados JSON de `docs/design/google/` (y de su ubicación anterior, `docs/design/measurements/`), que contenían el árbol de nodos de calendar.google.com de una cuenta real; quedan las notas `.md`. (3) El historial de git se reescribió con `git filter-repo` para quitar esos archivos y reemplazar los datos reales por los ficticios en todos los commits; los hashes anteriores al 2026-09-30 ya no existen. (4) `scripts/check-private.sh` hace cumplir la regla: falla ante un correo que no sea de ejemplo, un código de Meet que no sea de ejemplo, una dirección secreta de iCal o un término del archivo local `.private-denylist` (no versionado, con los nombres reales). Corre como hook de pre-commit (`.githooks/pre-commit`, se activa una vez por clon con `git config core.hooksPath .githooks`) y en CI (`.github/workflows/check-private.yml`, sin la lista local).
+- Motivo: una revisión de los repositorios públicos encontró en este correos corporativos, nombres de clientes, títulos de reuniones y un enlace de Meet reales dentro de los volcados de medición y de algunos fixtures y docs.
+- Afecta: `CLAUDE.md` (regla nueva), `docs/design/google/README.md`, `docs/10` sección 4, `scripts/check-private.sh`, `.githooks/pre-commit`, `.github/workflows/check-private.yml`, `.gitignore`.
+
 ## Mediciones de RAM por fase
 
 | Fase | Fecha | Proceso Rust PSS | WebKitWebProcess PSS | Total | Nota |

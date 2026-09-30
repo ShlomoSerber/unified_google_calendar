@@ -48,7 +48,7 @@ Escrito el 2026-09-15, al terminar el plan de `08`. Desde acá el proyecto está
 
 - Cada reporte del usuario se trata como una tarea: reproducir, corregir, test, checks, commit. Los commits usan `fix: <resumen>`, `docs: <resumen>` o `chore: <resumen>` en inglés; la convención `F<fase>-T<tarea>` terminó con el plan.
 - Las reglas de `CLAUDE.md` siguen valiendo enteras: ningún valor fuera de `theme.json`, desvíos en `99`, sin dependencias nuevas sin registro, sin funciones de versión 2, sin `sudo`, sin tocar calendarios reales fuera de "UGC Fixtures".
-- Antes de cada commit: `cargo clippy -D warnings`, `cargo test`, `npm run lint && npm run typecheck && npm test`, `node scripts/check-tokens.mjs`. Si el cambio toca la UI, además `bash scripts/check-m3.sh` y una mirada en Xvfb en claro y oscuro (sección 5).
+- Antes de cada commit: `cargo clippy -D warnings`, `cargo test`, `npm run lint && npm run typecheck && npm test`, `node scripts/check-tokens.mjs`, `bash scripts/check-private.sh` (corre solo como hook de pre-commit tras `git config core.hooksPath .githooks`). Si el cambio toca la UI, además `bash scripts/check-m3.sh` y una mirada en Xvfb en claro y oscuro (sección 5).
 - Cambios de comportamiento acordados con el usuario que contradigan `01` a `07` van primero a `99` y luego al código.
 
 ## 5. Reproducir y depurar sin tocar el escritorio del usuario
@@ -119,6 +119,7 @@ El `sudo apt install "./src-tauri/target/release/bundle/deb/..."` lo corre el us
 
 ## Registro de cambios
 
+- 2026-09-30 — Sin datos reales en el repositorio (`docs/99-decisiones.md`, entrada 2026-09-30): sección 4 suma `scripts/check-private.sh` a los checks previos al commit; los nombres de clientes y cuentas de este documento pasan a nombres ficticios.
 - 2026-09-17 — Tres botones y etiqueta de la bandeja (0.2.3): sección 1 con la entrega, sección 3 con la limitación de la extensión AppIndicator.
 - 2026-09-16 — Unificación de botones (0.2.2): sección 1 con la entrega.
 - 2026-09-16 — Espejo de EDS y calendarios ocultos (0.2.1): sección 1 con la entrega, `docs/06` sección 4.5 con la regla.

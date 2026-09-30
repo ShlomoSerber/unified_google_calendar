@@ -1,0 +1,13 @@
+# Privacy gate: fails when a real e-mail, Meet code or secret iCal address reaches the repository.
+name: check-private
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/check-private.sh
