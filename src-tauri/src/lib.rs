@@ -59,6 +59,28 @@ pub fn show_main_window(app: &tauri::AppHandle) {
     }
 }
 
+/// On Wayland, tao wraps the header bar in an event box placed above its children. After the
+/// window is hidden and shown again, clicks land on that box and the close button stops
+/// responding. Putting the box below its children lets the title buttons receive them
+/// (docs/99, 2026-10-07). On X11 there is no such title bar and this does nothing.
+#[cfg(target_os = "linux")]
+fn fix_wayland_titlebar(app: &tauri::App) {
+    use gtk::prelude::*;
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let Ok(gtk_window) = window.gtk_window() else {
+        return;
+    };
+    if let Some(event_box) = gtk_window
+        .titlebar()
+        .and_then(|t| t.downcast::<gtk::EventBox>().ok())
+    {
+        event_box.set_above_child(false);
+        tracing::info!("wayland title bar: event box moved below its buttons");
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let _log_guard = init_logging();
@@ -73,6 +95,8 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(commands::handler())
         .setup(|app| {
+            #[cfg(target_os = "linux")]
+            fix_wayland_titlebar(app);
             db::init(&config::db_path())?;
             match auth::oauth::init() {
                 Ok(_) => tracing::info!("oauth configured"),
@@ -109,6 +133,7 @@ pub fn run() {
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
+                tracing::info!("close requested; hiding the window");
                 let _ = window.hide();
             }
         })

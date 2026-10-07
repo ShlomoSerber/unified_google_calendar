@@ -283,6 +283,13 @@ Formato:
 - Motivo: una revisión de los repositorios públicos encontró en este correos corporativos, nombres de clientes, títulos de reuniones y un enlace de Meet reales dentro de los volcados de medición y de algunos fixtures y docs.
 - Afecta: `CLAUDE.md` (regla nueva), `docs/design/google/README.md`, `docs/10` sección 4, `scripts/check-private.sh`, `.githooks/pre-commit`, `.github/workflows/check-private.yml`, `.gitignore`.
 
+## 2026-10-07 — El botón de cerrar de la barra de título responde siempre en Wayland
+- Quién: usuario (reporte) e implementación
+- Fase/tarea: mantenimiento, versión 0.2.5
+- Decisión: al arrancar, la app pone `above_child = false` en el `GtkEventBox` que `tao` 0.35 usa como barra de título en Wayland (`platform_impl/linux/wayland/header.rs` lo crea con `above_child = true` alrededor del `GtkHeaderBar`). Para eso `gtk` 0.18 pasa a ser dependencia directa solo en Linux; ya se compilaba como dependencia de Tauri, con la misma versión, así que no suma código al binario. Diagnóstico: una réplica en GTK de esa barra, corrida en un GNOME Shell 48 headless con sesión D-Bus propia y clics inyectados por `org.gnome.Mutter.RemoteDesktop`, cierra al primer clic en una ventana nueva; después de ocultarla y volver a mostrarla (lo que hace la app al cerrar y al abrir desde la bandeja) los clics llegan a la ventana pero el botón no los recibe. Con `above_child = false` cerró en los cuatro ciclos ocultar/mostrar de la prueba. Con la app real en el mismo Shell headless (receta en `docs/10` sección 5), cinco ciclos de cerrar y reabrir con una segunda instancia: 0.2.4 cerró el primero y ninguno de los cuatro siguientes; 0.2.5 cerró los cinco. Se descartaron `GDK_BACKEND=x11` (cambia el render y la escala en la sesión del usuario) y una barra de título propia (cambio de diseño).
+- Motivo: el usuario aprieta la × y no pasa nada; tiene que mover o redimensionar la ventana y hacer varios clics hasta que cierra.
+- Afecta: `src-tauri/Cargo.toml`, `src-tauri/src/lib.rs`, `docs/02` sección 1, `docs/10`.
+
 ## Mediciones de RAM por fase
 
 | Fase | Fecha | Proceso Rust PSS | WebKitWebProcess PSS | Total | Nota |
