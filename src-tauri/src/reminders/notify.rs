@@ -5,7 +5,7 @@
 //! on a tokio task, never on the main thread.
 
 use chrono::TimeZone;
-use notify_rust::{Hint, Notification, NotificationResponse, Timeout};
+use notify_rust::{Notification, NotificationResponse, Timeout, Urgency};
 use tauri::{Emitter, Manager};
 
 use crate::commands::types::{ShowEvent, EVENT_WINDOW_SHOW_EVENT};
@@ -64,6 +64,13 @@ fn primary_tz() -> chrono_tz::Tz {
         .unwrap_or(chrono_tz::UTC)
 }
 
+/// GNOME Shell ignores `Timeout::Never`: a normal banner leaves after 4 s. Only critical urgency
+/// keeps it on screen until it is closed. The notification is not resident, because a resident
+/// banner stays after `join` or `snooze` and gets no banner while the app has the focus.
+fn keep_on_screen(n: &mut Notification) {
+    n.urgency(Urgency::Critical).timeout(Timeout::Never);
+}
+
 /// Show the notification and handle its actions in the background.
 pub fn show(app: tauri::AppHandle, due: Due) {
     tauri::async_runtime::spawn(async move {
@@ -78,9 +85,8 @@ pub fn show(app: tauri::AppHandle, due: Due) {
         if due.meet_link.is_some() {
             n.action("join", "Join");
         }
-        n.action("snooze", "Snooze 5 min")
-            .hint(Hint::Resident(true))
-            .timeout(Timeout::Never);
+        n.action("snooze", "Snooze 5 min");
+        keep_on_screen(&mut n);
         let handle = match n.show_async().await {
             Ok(h) => h,
             Err(e) => {
@@ -143,6 +149,16 @@ mod tests {
             minutes,
             fire_at: start - minutes * 60,
         }
+    }
+
+    #[test]
+    fn stays_on_screen_until_closed() {
+        use notify_rust::Hint;
+
+        let mut n = Notification::new();
+        keep_on_screen(&mut n);
+        assert!(n.hints.contains(&Hint::Urgency(Urgency::Critical)));
+        assert!(!n.hints.contains(&Hint::Resident(true)));
     }
 
     #[test]

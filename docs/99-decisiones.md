@@ -290,6 +290,13 @@ Formato:
 - Motivo: el usuario aprieta la × y no pasa nada; tiene que mover o redimensionar la ventana y hacer varios clics hasta que cierra.
 - Afecta: `src-tauri/Cargo.toml`, `src-tauri/src/lib.rs`, `docs/02` sección 1, `docs/10`.
 
+## 2026-11-05 — Los recordatorios quedan en pantalla hasta que el usuario los cierra
+- Quién: usuario (reporte) e implementación
+- Fase/tarea: mantenimiento, versión 0.2.6
+- Decisión: la notificación de recordatorio pasa a urgencia crítica y deja de ser residente. `docs/06` sección 1 cambia en consecuencia. GNOME Shell 48 ignora el timeout que pide la app (`notificationDaemon.js` lee `timeout_` y no lo usa), así que `Timeout::Never` no hacía nada y el banner se iba a los 4 s (`NOTIFICATION_TIMEOUT` en `messageTray.js`). Solo `Urgency.CRITICAL` frena ese vencimiento, y además pasa por encima de No molestar y de la pantalla completa. Se saca `Resident` porque con urgencia crítica el banner seguiría abierto después de `Join` o `Snooze` (`Notification.addAction` no cierra las residentes), y porque una residente no muestra banner si la app tiene el foco (`FdoNotificationDaemonSource.processNotification`). El código de GNOME Shell 50.1 (Ubuntu 26.04) se comporta igual en estos puntos.
+- Motivo: el usuario se olvida de reuniones porque el recordatorio desaparece antes de verlo.
+- Afecta: `src-tauri/src/reminders/notify.rs`, `docs/06` sección 1, `docs/10` sección 1.
+
 ## Mediciones de RAM por fase
 
 | Fase | Fecha | Proceso Rust PSS | WebKitWebProcess PSS | Total | Nota |

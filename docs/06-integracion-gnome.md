@@ -17,7 +17,7 @@ Notification::new()
     .action("open", "Open")
     .action("join", "Join")                      // solo si hay Meet o link de conferencia
     .action("snooze", "Snooze 5 min")
-    .hint(Hint::Resident(true))
+    .urgency(Urgency::Critical)                  // GNOME ignora el timeout: solo esto deja el banner en pantalla
     .timeout(Timeout::Never)
     .show()?
 ```
