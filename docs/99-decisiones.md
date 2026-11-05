@@ -297,6 +297,13 @@ Formato:
 - Motivo: el usuario se olvida de reuniones porque el recordatorio desaparece antes de verlo.
 - Afecta: `src-tauri/src/reminders/notify.rs`, `docs/06` sección 1, `docs/10` sección 1.
 
+## 2026-11-05 — La app puede arrancar en la bandeja sin abrir la ventana
+- Quién: usuario (pedido) e implementación
+- Fase/tarea: mantenimiento, versión 0.2.7
+- Decisión: `--background` deja la app en la bandeja, con sincronización y recordatorios activos, sin mostrar la ventana. La ventana nace oculta (`visible: false` en `tauri.conf.json`) y `setup` la muestra salvo que llegue esa opción; ocultarla después del arranque la dejaría ver un instante. Una segunda instancia con `--background` no muestra la ventana. Sigue fuera de alcance que la app se registre sola: el usuario la agrega a sus aplicaciones de inicio. Esto ajusta R6.5 de `docs/01` y la regla de `CLAUDE.md` que lista el arranque automático como versión 2.
+- Motivo: el usuario agregó la app al inicio de sesión para no perderse recordatorios, y no quiere ver la ventana cada vez que prende la computadora.
+- Afecta: `src-tauri/tauri.conf.json`, `src-tauri/src/lib.rs`, `docs/01` R6.5, `docs/06` sección 3, `docs/10` sección 1, `CLAUDE.md`.
+
 ## Mediciones de RAM por fase
 
 | Fase | Fecha | Proceso Rust PSS | WebKitWebProcess PSS | Total | Nota |

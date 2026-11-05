@@ -51,6 +51,11 @@ fn init_logging() -> Option<tracing_appender::non_blocking::WorkerGuard> {
     Some(guard)
 }
 
+/// `--background` starts in the tray with no window, for a login startup entry (docs/06 section 3).
+fn starts_in_background(args: &[String]) -> bool {
+    args.iter().any(|arg| arg == "--background")
+}
+
 pub fn show_main_window(app: &tauri::AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
@@ -88,7 +93,10 @@ pub fn run() {
 
     let app = tauri::Builder::default()
         // Must be the first plugin (docs/06 section 3).
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            if starts_in_background(&args) {
+                return;
+            }
             tracing::info!("second instance launched; showing existing window");
             show_main_window(app);
         }))
@@ -97,6 +105,10 @@ pub fn run() {
         .setup(|app| {
             #[cfg(target_os = "linux")]
             fix_wayland_titlebar(app);
+            // The window starts hidden (tauri.conf.json), so a background start never flashes it.
+            if !starts_in_background(&std::env::args().collect::<Vec<_>>()) {
+                show_main_window(app.handle());
+            }
             db::init(&config::db_path())?;
             match auth::oauth::init() {
                 Ok(_) => tracing::info!("oauth configured"),
@@ -154,4 +166,16 @@ pub fn run() {
             }
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::starts_in_background;
+
+    #[test]
+    fn background_flag() {
+        let args = |list: &[&str]| list.iter().map(|a| a.to_string()).collect::<Vec<_>>();
+        assert!(starts_in_background(&args(&["app", "--background"])));
+        assert!(!starts_in_background(&args(&["app"])));
+    }
 }

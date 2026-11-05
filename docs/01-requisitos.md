@@ -64,7 +64,7 @@ Diferido a la versión 2:
 - R6.2 Ícono en la bandeja de GNOME con el próximo evento. La extensión AppIndicator ya está habilitada en la máquina.
 - R6.3 Cerrar la ventana deja la app corriendo en segundo plano, sincronizando y notificando. Se reabre desde la bandeja.
 - R6.4 El panel de calendario de GNOME Shell debe mostrar lo mismo que la app. La app escribe sus eventos en Evolution Data Server. Para evitar duplicados, el usuario desactiva Calendar en las cuentas de Google de Online Accounts.
-- R6.5 Sin arranque automático al iniciar sesión en la versión 1.
+- R6.5 La app no se registra sola para arrancar al iniciar sesión. El usuario puede agregarla a sus aplicaciones de inicio con `--background`, que la deja en la bandeja sin abrir la ventana (`99`, 2026-11-05).
 
 ## 7. Seguridad
 

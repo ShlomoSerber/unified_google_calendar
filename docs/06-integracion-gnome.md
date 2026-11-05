@@ -71,6 +71,8 @@ Quit
 
 El WebKitWebProcess no se libera al ocultar la ventana. Es una limitación conocida y aceptada en la versión 1.
 
+Arranque en la bandeja: `unified-google-calendar --background` no muestra la ventana. La ventana nace oculta y `setup` la muestra en un arranque normal. Una segunda instancia con esa opción no hace nada; sin ella, muestra la ventana.
+
 ## 4. Espejo en el panel de GNOME Shell
 
 ### 4.1 Cómo funciona el panel
