@@ -2,7 +2,7 @@
 
 ## Entrega vigente
 
-- Versión 0.2.7, instalada como `.deb` en la máquina del usuario. El paquete queda en `src-tauri/target/release/bundle/deb/`.
+- Versión 0.2.8, instalada como `.deb` en la máquina del usuario. El paquete queda en `src-tauri/target/release/bundle/deb/`.
 - La UI es Material 3 (`11-material3.md`). Backend, sincronización, push, espejo de EDS, recordatorios y bandeja según `02` a `07`.
 - Cuentas en la app del usuario: dos cuentas Google corporativas y un calendario iCal de solo lectura (Acme, publicado por un Apps Script a un gist secreto, con `X-GOOGLE-CONFERENCE`). La URL vive cifrada en `tokens.bin`. El Gmail personal queda para más adelante, por decisión del usuario.
 - Sesión del usuario: Wayland, GPU AMD, dos monitores a escala 1.

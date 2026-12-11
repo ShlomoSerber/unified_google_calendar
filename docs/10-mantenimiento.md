@@ -50,6 +50,7 @@ Datos del usuario que se pueden leer para diagnosticar, nunca modificar a mano n
 | `~/.local/share/unified-google-calendar/data.db` | Consultar con `sqlite3` en modo solo lectura (`-readonly`). Las tablas están en `03`. |
 | `~/.local/share/unified-google-calendar/tokens.bin` | Cifrado. Contiene tokens OAuth y la URL secreta del iCal. No abrir. |
 | `~/.config/unified-google-calendar/oauth.json` | Client id y secret del usuario. No leer al repo ni mostrar. |
+| `~/.local/share/dev.solodev.unifiedgooglecalendar/` | Caché y almacenamiento de WebKit, en una carpeta con el nombre del identificador de Tauri. La app no guarda datos propios ahí; se puede borrar con la app cerrada. |
 
 La app instalada (`/usr/bin/unified-google-calendar`) y el binario de desarrollo comparten esas rutas por defecto, y las dos usan `tauri-plugin-single-instance` y el puerto 8080 del webhook. Mientras el usuario tenga la app abierta, la instancia de depuración arranca con directorios propios para no pisar sus datos ni su puerto:
 
@@ -60,7 +61,7 @@ XDG_CONFIG_HOME=/tmp/claude-1000/ugc-debug/config XDG_DATA_HOME=/tmp/claude-1000
 
 `dbus-run-session` hace falta porque `tauri-plugin-single-instance` toma el nombre `dev.solodev.unifiedgooglecalendar` en el bus de sesión: sin bus propio, el segundo proceso solo muestra la ventana de la instancia instalada y termina. Con bus propio esa instancia no ve GNOME (notificaciones, Online Accounts, EDS); para depurar eso, el usuario cierra su app primero.
 
-Esa instancia empieza vacía, con el calendario local "Personal": crear ahí los eventos de prueba desde el formulario (o con un `import('./ipc')` temporal en `main.tsx` que llame a `ipc.createEvent`, quitado antes del commit). Copiar `oauth.json` al `XDG_CONFIG_HOME` de prueba solo si hace falta una cuenta Google, y agregar entonces la cuenta de trabajo con el calendario "UGC Fixtures" desde la propia app (el navegador del login se abre en `:150`). Para reproducir un bug con los datos reales del usuario, él cierra antes la app desde la bandeja y avisa; nunca lanzarla con sus datos mientras la instalada corre.
+Esa instancia empieza vacía, con el calendario local "Personal": crear ahí los eventos de prueba desde el formulario (o con un `import('./ipc')` temporal en `main.tsx` que llame a `ipc.createEvent`, quitado antes del commit). Copiar `oauth.json` al `XDG_CONFIG_HOME` de prueba solo si hace falta una cuenta Google, y agregar entonces una cuenta Google de prueba con el calendario "UGC Fixtures" desde la propia app (el navegador del login se abre en `:150`). Para reproducir un bug con los datos reales del usuario, él cierra antes la app desde la bandeja y avisa; nunca lanzarla con sus datos mientras la instalada corre.
 
 ### Wayland sin tocar la pantalla del usuario
 
