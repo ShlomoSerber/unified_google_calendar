@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Privacy gate (docs/99-decisiones.md, 2026-09-30). This repository is public: no real account,
+# Privacy gate (CLAUDE.md, "No real people, accounts or clients"). This repository is public: no real account,
 # client, meeting or person may be committed. Fails when the index (tracked and staged content)
 # holds an e-mail outside the placeholder list, a Meet code that is not a placeholder, a secret
 # iCal address, or any term of the local, untracked `.private-denylist` (one term per line).

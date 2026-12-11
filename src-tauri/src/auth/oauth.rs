@@ -355,7 +355,7 @@ impl AuthState {
     }
 }
 
-/// `access_token` per the module contract of docs/08 section 12.
+/// `access_token` per the module contract of docs/02 section 11.
 pub async fn access_token(account_id: &str) -> Result<String, AppError> {
     state()?.access_token(account_id).await
 }

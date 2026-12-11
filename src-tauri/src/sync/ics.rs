@@ -1,4 +1,4 @@
-//! iCalendar (RFC 5545) parser for calendars subscribed by URL. See docs/99-decisiones.md
+//! iCalendar (RFC 5545) parser for calendars subscribed by URL. See docs/05-sincronizacion.md section 7
 //! ("Calendarios iCal por URL"). Covers what Google's secret address exports: VEVENT with
 //! DTSTART/DTEND (UTC, TZID or DATE), RRULE/EXDATE/RDATE, RECURRENCE-ID, STATUS, SUMMARY,
 //! DESCRIPTION, LOCATION, ORGANIZER, ATTENDEE, TRANSP, SEQUENCE, CREATED, LAST-MODIFIED.
@@ -389,7 +389,7 @@ pub fn to_row(
             }
         });
     // Google Meet links exported as X-GOOGLE-CONFERENCE; feeds written by hand (an Apps
-    // Script) may carry the link in LOCATION or DESCRIPTION instead (docs/99, 2026-09-15).
+    // Script) may carry the link in LOCATION or DESCRIPTION instead (docs/05 section 7).
     row.hangout_link = ev
         .text("X-GOOGLE-CONFERENCE")
         .filter(|l| l.starts_with("https://"))

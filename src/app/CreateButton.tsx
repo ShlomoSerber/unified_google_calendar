@@ -2,9 +2,9 @@ import { dayStart } from '../lib/dates';
 import { useUi } from '../state/ui';
 import './CreateButton.css';
 
-// Primary button of the drawer (docs/11 section 7; docs/99, 2026-09-17: the app has one primary
+// Primary button of the drawer (docs/11 section 7; the app has one primary
 // button, one text button and one icon button). Only events exist in version 1, so it reads
-// "Create event" and opens the full form directly (docs/99, 2026-09-15).
+// "Create event" and opens the full form directly (docs/01 R4.2).
 export function CreateButton() {
   const createEvent = () => {
     const { date, tz } = useUi.getState();

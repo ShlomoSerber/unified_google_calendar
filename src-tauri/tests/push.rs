@@ -1,4 +1,4 @@
-//! Push channel lifecycle against wiremock (docs/08 F5-T2): creation for synced calendars and
+//! Push channel lifecycle against wiremock (docs/05 section 3.3): creation for synced calendars and
 //! the calendarList, renewal with stop of the old channel, stop on account removal, and the
 //! webhook-rejection fallback to polling.
 

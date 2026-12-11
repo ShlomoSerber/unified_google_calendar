@@ -9,13 +9,13 @@ sudo apt update
 sudo apt install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
   libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev \
   python3-fonttools
-curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh -s -- -y
-source "$HOME/.cargo/env"
+curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh -s -- -y --no-modify-path --profile minimal -c clippy -c rustfmt
+export PATH="$HOME/.cargo/bin:$PATH"   # por sesión; no se toca ~/.bashrc
 rustc --version   # 1.85 o superior
 node --version    # 20 ya instalado
 ```
 
-`python3-fonttools` provee `pyftsubset` para el subset de Material Symbols. Rust no está instalado en la máquina del usuario al momento de escribir esto.
+`python3-fonttools` provee el módulo para el subset de Material Symbols. En Ubuntu 25.04 no instala el binario `pyftsubset`, así que se usa `python3 -m fontTools.subset`, que es equivalente.
 
 ## 2. Configuración de Tauri
 
@@ -96,10 +96,12 @@ strip = true
 npm ci
 TAURI_LINUX_AYATANA_APPINDICATOR=1 npm run tauri build -- --bundles deb
 ls src-tauri/target/release/bundle/deb/
-# unified-google-calendar_0.1.0_amd64.deb
+# Unified Google Calendar_<versión>_amd64.deb   (Tauri usa productName, con espacios)
 ```
 
 La variable de entorno hace que el `.deb` dependa de `libayatana-appindicator3-1`, que es lo que Ubuntu 25.04 trae, y no de `libappindicator3-1`.
+
+El `.deb` declara `Depends: libayatana-appindicator3-1, evolution-data-server, libwebkit2gtk-4.1-0, libgtk-3-0`.
 
 Layout dentro del paquete: binario en `/usr/bin/unified-google-calendar`, recursos en `/usr/lib/Unified Google Calendar/`, íconos en `/usr/share/icons/hicolor/`, desktop en `/usr/share/applications/`.
 
@@ -135,3 +137,9 @@ Datos del usuario que el paquete no toca:
 ## 6. Versionado
 
 `version` en `tauri.conf.json`, `package.json` y `Cargo.toml` van siempre iguales. `scripts/bump-version.sh <x.y.z>` los cambia juntos. Sin auto actualización: el usuario instala cada `.deb` a mano.
+
+## 7. Ícono
+
+El ícono es propio, sin ningún logo de Google: cuadrado naranja `#D97757` con esquinas redondeadas y un glifo blanco con borde negro (`calendar-multiple` de Material Design Icons, Apache-2.0). Fuente en `src-tauri/icons/app-icon.svg`; los PNG se generan con `tauri icon`.
+
+La bandeja, la ventana y el dock muestran el número del día en ese mismo estilo. `scripts/gen-day-icons.mjs` genera las imágenes en `src-tauri/icons/day/`, que van embebidas en el binario. El detalle de cómo se actualizan está en `06-integracion-gnome.md` sección 2.

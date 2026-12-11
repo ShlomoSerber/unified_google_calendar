@@ -1,4 +1,4 @@
-//! Sync of calendars subscribed by secret iCal URL. See docs/99-decisiones.md
+//! Sync of calendars subscribed by secret iCal URL. See docs/05-sincronizacion.md section 7
 //! ("Calendarios iCal por URL"). Read-only: the feed replaces the calendar's events.
 
 use sha2::{Digest, Sha256};

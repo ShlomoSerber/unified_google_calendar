@@ -1,6 +1,6 @@
 // The snackbar (docs/11 section 7) shows "Saving..." /
 // "Deleting..." the moment a request starts and "Event saved" / "Event deleted" when it returns.
-// `withNotice` wraps a write so every caller gets the same feedback (docs/99, 2026-09-15).
+// `withNotice` wraps a write so every caller gets the same feedback (docs/11 section 7).
 import { useUi } from '../state/ui';
 import { MOTION } from '../styles/motion';
 import { ms } from './motion';

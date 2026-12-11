@@ -116,7 +116,7 @@ CREATE TABLE sync_log (
   detail    TEXT
 );
 
--- La cuenta local y su calendario se crean en la migración 0001 (docs/03 sección 1, docs/08 F1-T1).
+-- La cuenta local y su calendario se crean en la migración 0001 (docs/03 sección 1, docs/02 section 11).
 INSERT INTO accounts (id, kind, email, display_name, sort_order, created_at)
   VALUES ('local', 'local', NULL, 'This computer', 0, strftime('%s', 'now'));
 INSERT INTO calendars (id, account_id, summary, color_bg, color_fg, access_role, is_primary, visible, default_reminders)

@@ -27,12 +27,16 @@ Notification::new()
 - `snooze` reprograma el recordatorio a `now + 5 min` en memoria.
 - `wait_for_action_async` corre en una tarea de tokio, nunca en el hilo principal.
 - Una notificación por ocurrencia y recordatorio. Si el usuario tiene dos recordatorios en el mismo evento, son dos notificaciones.
+- Un recordatorio perdido por hasta 10 minutos (por ejemplo, durante una suspensión) igual se muestra. Los recordatorios de eventos de día completo cuentan desde la medianoche local de la zona principal.
+- La urgencia crítica es lo único que deja el banner en pantalla hasta que el usuario lo cierra: GNOME Shell 48 y 50 ignoran el timeout que pide la app y vencen el banner a los 4 s. También pasa por encima de No molestar y de la pantalla completa. La notificación no es residente: una residente seguiría abierta después de `Join` o `Snooze` y no muestra banner si la app tiene el foco.
 
 Desktop file: `X-GNOME-UsesNotifications=true` para que GNOME agrupe las notificaciones bajo la app.
 
 ## 2. Bandeja
 
 Feature `tray-icon` de Tauri con libayatana. Compilar con `TAURI_LINUX_AYATANA_APPINDICATOR=1`. La extensión `ubuntu-appindicators` ya está activa en la máquina del usuario.
+
+Ícono del día: la bandeja y la ventana muestran el número del día del mes (`07-empaquetado.md` sección 7). `tray.rs` elige la imagen según `primary_tz` y la cambia a medianoche. El dock de GNOME toma el ícono del `.desktop` por nombre desde el tema hicolor, así que la app escribe además el PNG del día en `~/.local/share/icons/hicolor/{32x32,128x128,256x256@2,512x512}/apps/unified-google-calendar.png`, con 32, 128, 512 y 512 px respectivamente. El directorio del usuario tiene prioridad en la búsqueda de GTK y GNOME Shell. Cada carpeta lleva su tamaño declarado, porque GNOME Shell escala por el tamaño declarado y no por los píxeles del archivo. GNOME Shell solo vuelve a leer el tema cuando cambia el mtime de `~/.local/share/icons/hicolor`, así que `tray.rs` toca ese directorio después de escribir los PNG. `scripts/uninstall-data.sh` los borra.
 
 Limitaciones en GNOME, verificadas en `docs/research/tauri.md`:
 
@@ -51,7 +55,7 @@ Sync now
 Quit
 ```
 
-`set_title` se actualiza con el próximo evento no de día completo de hoy (zona primaria), formato `"09:30 Daily standup"`, truncado a 32 caracteres. Un evento empezado sigue en el título hasta dos minutos después de su inicio; después pasa al siguiente. Sin más eventos hoy, título vacío hasta mañana (cambio del 2026-09-15, `docs/99`; antes: cualquier evento dentro de las próximas 12 horas, y desaparecía al empezar). Se recalcula tras cada `calendar:updated` y cada minuto. Cada recálculo alterna un espacio de ancho cero (U+200B) al final del título (`tray::tick_title`): la extensión AppIndicator de GNOME solo repinta la etiqueta cuando el valor recibido difiere del que tiene en caché, y el 2026-09-17 se vio la etiqueta en el bus (`XAyatanaLabel` del `StatusNotifierItem`) y ausente en el panel hasta que cambió la reunión; con un valor distinto por minuto el panel repinta siempre a más tardar un minuto después. Confirmado el 2026-09-17 con la 0.2.3: la etiqueta apareció con la segunda pasada; desde la 0.2.4 la segunda pasada va 5 s después del arranque para no esperar el minuto.
+`set_title` se actualiza con el próximo evento no de día completo de hoy (zona primaria), formato `"09:30 Daily standup"`, truncado a 32 caracteres. Un evento empezado sigue en el título hasta dos minutos después de su inicio; después pasa al siguiente. Sin más eventos hoy, título vacío hasta mañana. Se recalcula tras cada `calendar:updated` y cada minuto. Cada recálculo alterna un espacio de ancho cero (U+200B) al final del título (`tray::tick_title`): la extensión AppIndicator de GNOME solo repinta la etiqueta cuando el valor recibido difiere del que tiene en caché, y puede perder una actualización: la etiqueta queda en el bus (`XAyatanaLabel` del `StatusNotifierItem`) y no en el panel. Con un valor distinto por minuto el panel repinta a más tardar un minuto después. La segunda pasada va 5 s después del arranque para no esperar el minuto.
 
 ## 3. Cerrar deja la app corriendo
 
@@ -125,7 +129,7 @@ Los sufijos `Sources5` y `Calendar8` cambian entre versiones mayores de EDS. `ed
 Crear o actualizar fuente:
 
 1. `GetManagedObjects` → mapa `UID → path`.
-2. Si no existe: `SourceManager.CreateSources({uid: keyfile})`. Falla con `G_IO_ERROR_EXISTS` si el UID ya está.
+2. Si no existe: `SourceManager.CreateSources({uid: keyfile})`. Falla con `G_IO_ERROR_EXISTS` si el UID ya está. La fábrica de calendarios ve la fuente nueva de forma asíncrona: la app espera hasta 5 s a que el registro la anuncie y reintenta `OpenCalendar` hasta 6 s.
 3. Si existe y cambió nombre o color: `Source.Writable.Write(keyfile)` con el key-file completo.
 4. Al quitar una cuenta o calendario: `Source.Removable.Remove()`.
 
@@ -133,15 +137,17 @@ Escribir eventos:
 
 1. `CalendarFactory.OpenCalendar(uid)` → `(path, bus)`.
 2. `Calendar.Open()` en ese path. Obligatorio, lo hace `ECalClient` internamente.
-3. `Calendar.GetObjectList("#t")` → lista de VEVENT actuales. Parsear `UID` y `LAST-MODIFIED` para el diff.
+3. `Calendar.GetObjectList("#t")` → lista de VEVENT actuales. El diff compara UID, DTSTART, DTEND, SUMMARY, LOCATION y LAST-MODIFIED; ignora DTSTAMP y SEQUENCE, que EDS reescribe.
 4. `CreateObjects([vevent...], 0)`, `ModifyObjects([vevent...], "all", 0)`, `RemoveObjects([(uid, "")...], "all", 0)`.
 5. `Calendar.Close()`.
+
+El UID de cada VEVENT es `ugc-` más el `occurrence_id` con `|` reemplazado por `-` y `@`, `#` y espacios por `_`. Se espejan ocurrencias, y el `event_id` de un master se repite entre ocurrencias.
 
 Formato de VEVENT, todo en UTC para no tener que registrar VTIMEZONE:
 
 ```
 BEGIN:VEVENT
-UID:ugc-<account_id>-<event_id>
+UID:ugc-<occurrence_id>
 DTSTAMP:20260914T120000Z
 DTSTART:20260915T130000Z
 DTEND:20260915T140000Z

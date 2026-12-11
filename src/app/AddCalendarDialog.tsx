@@ -5,7 +5,7 @@ import { ipc } from '../ipc';
 import { useUi } from '../state/ui';
 import './AddCalendarDialog.css';
 
-// The "+" of "Other calendars" (docs/99, 2026-09-15): a read-only iCal calendar by secret
+// The "+" of "Other calendars" (docs/05 section 7): a read-only iCal calendar by secret
 // address, or another Google account, without going through Settings.
 
 const OAUTH_HINT = 'Create ~/.config/unified-google-calendar/oauth.json first (docs/09 section A)';

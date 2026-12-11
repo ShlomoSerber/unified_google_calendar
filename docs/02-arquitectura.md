@@ -1,6 +1,6 @@
 # 02 — Arquitectura
 
-Fuentes de cada decisión: `docs/research/tauri.md`, `docs/research/google-calendar-api.md`, `docs/research/tailscale-push.md`. Quien implementa no cambia nada de este documento sin registrarlo en `99-decisiones.md`.
+Fuentes de cada decisión: `docs/research/tauri.md`, `docs/research/google-calendar-api.md`, `docs/research/tailscale-push.md`. Un cambio de arquitectura se escribe primero acá, como estado vigente, y después en el código.
 
 ## 1. Stack
 
@@ -9,7 +9,8 @@ Fuentes de cada decisión: `docs/research/tauri.md`, `docs/research/google-calen
 | Shell de escritorio | Tauri 2 | 2.4 | Un solo proceso Rust más el webview del sistema. Menor RAM que Electron para una UI modesta. Empaqueta `.deb` de fábrica. |
 | Webview | WebKitGTK 4.1 | 2.50.4 ya instalado | Viene con Ubuntu 25.04. Soporta `:has()`, container queries y `color-mix()`. |
 | Backend | Rust estable | 1.85 | Toda la lógica: OAuth, sync, SQLite, recurrencias, notificaciones, bandeja, webhook, espejo a GNOME. |
-| Frontend | React 18 + TypeScript 5 + Vite 6 | | UI pura. No contiene lógica de sincronización ni estado de datos más allá de lo visible. |
+| Frontend | React 19 + TypeScript 5 + Vite 6, `zustand` para el estado de UI | 19.3 | UI pura. No contiene lógica de sincronización ni estado de datos más allá de lo visible. React 19 pasa propiedades a los custom elements y escucha sus eventos desde JSX, sin envoltorios por componente. |
+| Componentes de UI | `@material/web` (web components sobre Lit) | 2.5.0 | Material 3 oficial. Especificación en `11-material3.md`. `@material/material-color-utilities` 0.3.0 solo en build, para generar los roles de color. |
 | Base local | SQLite vía `rusqlite` con feature `bundled`, modo WAL | 0.40 | Sin dependencia de la libsqlite del sistema. Toda consulta pasa por comandos Rust. |
 | HTTP cliente | `reqwest` con `rustls-tls` | 0.12 | Sin OpenSSL en runtime. |
 | HTTP servidor local | `axum` | 0.8 | Recibe los push de Google en `127.0.0.1:8080`, expuesto por Tailscale Funnel. Comparte el runtime tokio. |
@@ -20,9 +21,11 @@ Fuentes de cada decisión: `docs/research/tauri.md`, `docs/research/google-calen
 | Cifrado de tokens | `aes-gcm` + `hkdf` + `sha2` | | Archivo cifrado propio, decisión del usuario. Ver sección 7. |
 | D-Bus | `zbus` | 5 | Espejo a Evolution Data Server y señal de suspensión de `login1`. |
 | Plugins Tauri | `tauri-plugin-single-instance`, `tauri-plugin-opener` | 2 | Instancia única. Abrir URLs en el navegador del sistema. |
+| GTK (solo Linux) | `gtk` como dependencia directa | 0.18 | La misma versión que Tauri ya enlaza. Se usa solo para poner `above_child = false` en el `GtkEventBox` que `tao` 0.35 usa como barra de título en Wayland; sin eso la × deja de responder después de ocultar y mostrar la ventana. |
+| Comparación de secretos | `subtle` | 2 | Comparación en tiempo constante del token del webhook. |
 | Fechas en frontend | `date-fns` 4 + `@date-fns/tz` | | Solo para formatear y navegar. La expansión de recurrencias nunca ocurre en el frontend. |
 
-No se usan: `tauri-plugin-sql`, `tauri-plugin-notification`, `tauri-plugin-stronghold`, `tauri-plugin-oauth`, librerías de componentes de calendario. La UI es propia porque tiene que ser pixel a pixel igual a Google Calendar.
+No se usan: `tauri-plugin-sql`, `tauri-plugin-notification`, `tauri-plugin-stronghold`, `tauri-plugin-oauth`, librerías de componentes de calendario.
 
 ## 2. Procesos y responsabilidades
 
@@ -165,17 +168,20 @@ Comandos de la versión 1:
 | `list_accounts` | | `AccountInfo[]` | Incluye estado de sync y error último. |
 | `add_account` | | `AccountInfo` | Abre navegador, espera el loopback. Bloquea hasta terminar o timeout de 5 min. |
 | `remove_account` | `account_id` | | Borra tokens, canales, calendarios, eventos. Llama `channels.stop`. |
+| `add_ical_calendar` | `name, url, email?` | `AccountInfo` | Crea una cuenta `kind = 'ical'` de solo lectura. La URL va a `tokens.bin`. |
 | `list_calendars` | | `CalendarInfo[]` | Agrupados por cuenta, con color, visible, access role. |
-| `set_calendar_visible` | `calendar_id, visible` | | Persistido en `calendars.visible`. |
-| `get_view` | `from, to, tz` | `ViewPayload` | Ver 3.2. |
-| `get_event` | `occurrence_id` | `EventDetail` | Todo lo que muestra el popup. |
+| `set_calendar_visible` | `calendar_id, visible` | | Persistido en `calendars.visible`. Emite `calendar:updated` para todo el rango, porque `get_view` solo devuelve calendarios visibles. |
+| `get_view` | `from, to, tz` | `ViewPayload` | Ver 3.2. `tz` no se usa: la UI ubica los eventos de día completo con la zona principal. `ViewOccurrence` incluye `location`. |
+| `get_event` | `occurrence_id` | `EventDetail` | Todo lo que muestra el popup, incluido `conference_phone`. |
 | `create_event` | `EventDraft` | `EventDetail` | |
-| `update_event` | `occurrence_id, EventDraft, scope` | `EventDetail` | `scope` en `this`, `following`, `all`. |
+| `update_event` | `occurrence_id, EventDraft, scope` | `EventDetail` | `scope` en `this`, `following`, `all`. `occurrence_id` codifica cuenta, calendario y evento, porque `events.id` solo es único dentro de `(account_id, calendar_id)`. |
 | `delete_event` | `occurrence_id, scope` | | |
 | `rsvp` | `occurrence_id, status, send_updates` | `EventDetail` | |
-| `move_event_account` | `event_id, target_calendar_id` | `EventDetail` | Local a Google, Google a local, o Google a Google entre cuentas. |
+| `move_event_account` | `occurrence_id, target_account_id, target_calendar_id` | `EventDetail` | Local a Google, Google a local, o Google a Google entre cuentas. |
 | `get_colors` | | `ColorPalette` | Paleta moderna de la UI, mapeada por id. |
-| `get_settings` / `set_settings` | | `Settings` | Zona secundaria, semana, formato, tema. |
+| `get_settings` / `set_settings` | | `Settings` | Zona secundaria, semana, formato, tema. `oauth_configured` (solo lectura) dice si existe `oauth.json`. |
+| `goa_status` / `goa_disable_calendars` | | `GoaStatus` / | Estado de GNOME Online Accounts y apagado de su Calendar (`06` sección 4.6). |
+| `test_push` | `url` | `PushTestResult` | Prueba la URL pública del webhook desde Settings. Exige `https://`. |
 | `sync_now` | | | Fuerza incremental en todo. |
 | `open_url` | `url` | | Abre en el navegador del sistema vía opener. |
 
@@ -187,6 +193,7 @@ Eventos emitidos desde Rust:
 | `sync:status` | `{ account_id, state, message, at }` | Cambio de estado de sincronización. |
 | `account:changed` | `AccountInfo[]` | Alta, baja o error de auth. |
 | `window:show-event` | `occurrence_id` | Click en notificación. |
+| `clock:minute` | | Cada minuto, desde `src-tauri/src/clock.rs`. Mueve la línea de la hora actual; la UI no tiene temporizadores. |
 
 ## 6. Presupuesto de RAM y cómo medirlo
 
@@ -202,36 +209,85 @@ Medidas obligatorias:
 - Sin timers en JS. Todo lo periódico vive en tokio.
 - Listas virtualizadas en agenda y mes cuando superen 200 filas.
 
-`scripts/measure-ram.sh` imprime PSS del proceso principal, de `WebKitWebProcess` y de `WebKitNetworkProcess` con `smem` o, si no está, con `/proc/<pid>/smaps_rollup`. Se ejecuta al cerrar cada fase y el número queda en `99-decisiones.md`.
+`scripts/measure-ram.sh` imprime PSS del proceso principal, de `WebKitWebProcess` y de `WebKitNetworkProcess` con `smem` o, si no está, con `/proc/<pid>/smaps_rollup`. La cifra vigente está en `docs/STATUS.md`.
 
 ## 7. Seguridad
 
-- Tokens en `~/.local/share/unified-google-calendar/tokens.bin`. Formato: `nonce(12) || AES-256-GCM(ciphertext)`, un nonce nuevo en cada escritura. La clave se deriva con HKDF-SHA256 de `/etc/machine-id` más el uid más la sal fija `ugc-token-store-v1`. La clave no se guarda en ningún lado. Límite conocido: cualquier proceso corriendo como el mismo usuario puede derivarla. Protege contra copias del archivo fuera de la máquina y lecturas casuales. El usuario eligió este esquema sobre el llavero de GNOME. Alternativa documentada en `docs/research/tauri.md` sección 6 si cambia de idea.
+- Tokens en `~/.local/share/unified-google-calendar/tokens.bin`. Formato: `nonce(12) || AES-256-GCM(ciphertext)`, un nonce nuevo en cada escritura. La clave se deriva con HKDF-SHA256 de `/etc/machine-id` más el uid más la sal fija `ugc-token-store-v1`. La clave no se guarda en ningún lado. Límite conocido: cualquier proceso corriendo como el mismo usuario puede derivarla. Protege contra copias del archivo fuera de la máquina y lecturas casuales. El usuario eligió este esquema sobre el llavero de GNOME. Alternativa documentada en `docs/research/tauri.md` sección 6 si cambia de idea. El mismo archivo guarda las URLs de los calendarios iCal (`ical_urls`): la URL secreta da acceso de lectura al calendario, así que nunca va a SQLite ni a los logs.
 - `client_id` y `client_secret` del proyecto de Google se leen de `~/.config/unified-google-calendar/oauth.json`, nunca se compilan en el binario ni se commitean.
 - Webhook: acepta solo `POST /gcal/webhook` y `GET /google<token>.html`. Cualquier otra ruta responde 404. Límite de cuerpo 64 KB descartado sin leer. Rate limit de 60 requests por minuto por IP.
 - `capabilities/default.json` habilita solo `core:default`, `opener:allow-open-url` con scope `https://*` y los comandos propios. Nada de `shell`.
-- CSP en `tauri.conf.json`: la de `07-empaquetado.md` sección 2. Las fuentes OFL se empaquetan. Solo las familias propietarias de Google se cargan de `fonts.googleapis.com` si la medición lo exige, ver `04-fidelidad-visual.md` sección 6.
+- CSP en `tauri.conf.json`: la de `07-empaquetado.md` sección 2. Todas las fuentes se empaquetan; ninguna se carga de la red.
+- `removeUnusedCommands` recorta los comandos según el ACL, no según el frontend. `src-tauri/build.rs` declara la lista de comandos con `AppManifest::commands`, Tauri genera `src-tauri/permissions/autogenerated/` (`allow-<comando>`, versionado) y `capabilities/default.json` lista cada `allow-*`. La lista de `build.rs`, la de `commands::handler()` y la de la capability son iguales; un test lo comprueba.
 
 ## 8. Concurrencia
 
 - `db::worker`: un hilo con `rusqlite::Connection` y un `std::sync::mpsc` de closures `FnOnce(&mut Connection) -> R`. `db::call(|c| ...)` devuelve un `oneshot` awaitable. Así no hay `Mutex<Connection>` bloqueando tokio.
 - `sync::engine`: una tarea por cuenta, con un `tokio::sync::Mutex` por calendario para que push, poll y catch-up nunca se solapen sobre el mismo sync token.
+- `sync::SyncCtx` agrupa `DbHandle`, `google::Client`, una fuente de tokens (`TokenSource`) y un emisor de eventos (`SyncEvents`). `full_sync_calendar` e `incremental_calendar` reciben `&SyncCtx`; `full_sync_calendar_app`, `incremental_calendar_app` y `sync_all` son los envoltorios con `&AppHandle`. En producción el contexto usa OAuth y `app.emit`; en los tests usa un token fijo y un registrador en memoria, así el motor se prueba con wiremock sin construir una app Tauri.
 - Escrituras de UI: se ejecutan en el momento, esperan la respuesta de Google y luego escriben en `db`. Si un incremental llega en el medio, gana el orden de `db::worker`, que es secuencial.
 
 ## 9. Manejo de errores
 
 `AppError` con variantes `Auth`, `Network`, `Google { status, reason }`, `Db`, `Recurrence`, `NotFound`, `Invalid(String)`. Cada variante tiene `user_message()` en inglés. Los comandos convierten con `map_err(|e| e.user_message())`. Los errores de sync no se muestran como diálogos: van al ícono de estado y al log.
 
-Log con `tracing` a `~/.local/share/unified-google-calendar/logs/app.log`, rotación diaria, 7 archivos. Nunca se loguean tokens ni cuerpos de respuesta completos.
+Log con `tracing` a `~/.local/share/unified-google-calendar/logs/app.<AAAA-MM-DD>.log` (el appender rotativo agrega la fecha), rotación diaria, 7 archivos. Nunca se loguean tokens ni cuerpos de respuesta completos.
 
 ## 10. Lo que la versión 1 no hace
 
-Sin cola offline, sin arrastrar y soltar, sin búsqueda, sin Tasks, sin `.ics`, sin auto arranque, sin auto actualización. Están listados en `01-requisitos.md`. No implementar nada de esto aunque parezca fácil.
+Sin cola offline, sin arrastrar y soltar, sin búsqueda, sin Tasks, sin importar ni exportar `.ics`, sin registrarse sola para arrancar al iniciar sesión, sin auto actualización. Están listados en `01-requisitos.md`. No implementar nada de esto aunque parezca fácil.
 
-## Registro de cambios
+## 11. Contratos de módulos en Rust
 
-- 2026-09-14 — Evento `clock:minute` (Rust → UI, cada minuto) y campo `location` en `ViewOccurrence`; `set_calendar_visible` emite `calendar:updated`: ver `docs/99-decisiones.md` (F4-T3, F4-T4).
-- 2026-09-14 — `EventDetail.conference_phone` y `Settings.oauth_configured`; segundo diálogo (`overlay`) en el estado de UI: ver `docs/99-decisiones.md` (Fase 7).
-- 2026-09-14 — Cifras de RAM de la fase 8 y `measured.css` con valores literales: ver `docs/99-decisiones.md` (Fase 8).
-- 2026-09-16 — Transición a Material 3 (`docs/99-decisiones.md`): sección 1, el frontend pasa a React 19 y suma `@material/web` 2.5.0 (runtime, con `lit` transitiva) y `@material/material-color-utilities` 0.3.0 (solo desarrollo); la frase "La UI es propia porque tiene que ser pixel a pixel igual a Google Calendar" deja de valer. Sección 4: `src/m3/` (registro y tipos de los custom elements), `src/components/MonthGrid.tsx`, `src/styles/{tokens.css,typescale.css}` generados desde `docs/design/m3/theme.json`; `docs/design/tokens.json` y `measurements/` se retiran (histórico en `docs/design/google/`). Sección 7: la CSP pierde `https://fonts.googleapis.com` y `https://fonts.gstatic.com`; ninguna fuente se carga de la red. Sección 6: la cifra de RAM se vuelve a medir al cerrar la transición (fila M6 en `99`). Detalle en `docs/11-material3.md`.
-- 2026-10-07 — Sección 1: `gtk` 0.18 pasa a dependencia directa solo en Linux (ya venía con Tauri) para que el botón de cerrar de la barra de título de Wayland responda tras ocultar y mostrar la ventana: ver `docs/99-decisiones.md` (2026-10-07).
+Firmas que la implementación respeta. Los tipos de datos están en `commands/types.rs` y en `google/types.rs`.
+
+```rust
+// db
+pub async fn call<R: Send + 'static>(f: impl FnOnce(&mut rusqlite::Connection) -> Result<R, AppError> + Send + 'static) -> Result<R, AppError>;
+pub fn migrate(conn: &mut Connection) -> Result<(), AppError>;
+
+// recurrence
+pub struct Window { pub from_ts: i64, pub to_ts: i64 }
+pub fn expand_master(conn: &mut Connection, account_id: &str, calendar_id: &str, event_id: &str, window: Window) -> Result<usize, AppError>;
+pub fn materialize_simple(conn: &mut Connection, account_id: &str, calendar_id: &str, event_id: &str, window: Window) -> Result<(), AppError>;
+pub enum EditScope { This, Following, All }
+
+// auth
+pub async fn add_account(app: &AppHandle) -> Result<AccountInfo, AppError>;
+pub async fn access_token(account_id: &str) -> Result<String, AppError>;   // refresca si hace falta
+
+// google
+pub struct Client { /* reqwest::Client, base url configurable para tests */ }
+pub async fn calendar_list_page(&self, token: &str, page_token: Option<&str>, sync_token: Option<&str>) -> Result<CalendarListPage, AppError>;
+pub async fn events_page(&self, token: &str, calendar_id: &str, page_token: Option<&str>, sync_token: Option<&str>) -> Result<EventsPage, AppError>;
+pub async fn event_insert(&self, token: &str, calendar_id: &str, body: &Event, send_updates: SendUpdates) -> Result<Event, AppError>;
+pub async fn event_update(&self, token: &str, calendar_id: &str, event_id: &str, body: &Event, send_updates: SendUpdates) -> Result<Event, AppError>;
+pub async fn event_patch(&self, token: &str, calendar_id: &str, event_id: &str, body: &serde_json::Value, send_updates: SendUpdates) -> Result<Event, AppError>;
+pub async fn event_delete(&self, token: &str, calendar_id: &str, event_id: &str, send_updates: SendUpdates) -> Result<(), AppError>;
+pub async fn event_move(&self, token: &str, calendar_id: &str, event_id: &str, destination: &str) -> Result<Event, AppError>;
+pub async fn event_import(&self, token: &str, calendar_id: &str, body: &Event) -> Result<Event, AppError>;
+pub async fn watch_events(&self, token: &str, calendar_id: &str, req: &WatchRequest) -> Result<Channel, AppError>;
+pub async fn watch_calendar_list(&self, token: &str, req: &WatchRequest) -> Result<Channel, AppError>;
+pub async fn channel_stop(&self, token: &str, id: &str, resource_id: &str) -> Result<(), AppError>;
+
+// sync
+pub struct SyncTick { pub account_id: String, pub calendar_id: Option<String> }
+pub fn start(app: AppHandle) -> tokio::sync::mpsc::Sender<SyncTick>;
+pub struct SyncCtx { /* DbHandle, google::Client, TokenSource, SyncEvents; ver sección 8 */ }
+pub async fn full_sync_calendar(ctx: &SyncCtx, account_id: &str, calendar_id: &str) -> Result<(), AppError>;
+pub async fn incremental_calendar(ctx: &SyncCtx, account_id: &str, calendar_id: &str) -> Result<(), AppError>;
+pub async fn full_sync_calendar_app(app: &AppHandle, account_id: &str, calendar_id: &str) -> Result<(), AppError>;
+pub async fn incremental_calendar_app(app: &AppHandle, account_id: &str, calendar_id: &str) -> Result<(), AppError>;
+pub async fn sync_all(app: &AppHandle, reason: &str) -> Result<(), AppError>;
+
+// eds
+pub async fn mirror_calendars(app: &AppHandle, calendar_keys: &[(String, String)]) -> Result<(), AppError>;
+pub async fn remove_account_sources(app: &AppHandle, account_id: &str) -> Result<(), AppError>;
+
+// reminders
+pub fn start(app: AppHandle);
+
+// tray
+pub fn build(app: &AppHandle) -> Result<(), AppError>;
+pub fn set_next_event(app: &AppHandle, label: Option<String>);
+```

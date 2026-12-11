@@ -1,4 +1,4 @@
-//! Webhook routes and validation branches through `tower::ServiceExt` (docs/08 F5-T1).
+//! Webhook routes and validation branches through `tower::ServiceExt` (docs/05 section 3.1).
 
 mod common;
 

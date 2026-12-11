@@ -67,7 +67,7 @@ pub fn show_main_window(app: &tauri::AppHandle) {
 /// On Wayland, tao wraps the header bar in an event box placed above its children. After the
 /// window is hidden and shown again, clicks land on that box and the close button stops
 /// responding. Putting the box below its children lets the title buttons receive them
-/// (docs/99, 2026-10-07). On X11 there is no such title bar and this does nothing.
+/// (docs/02 section 1). On X11 there is no such title bar and this does nothing.
 #[cfg(target_os = "linux")]
 fn fix_wayland_titlebar(app: &tauri::App) {
     use gtk::prelude::*;

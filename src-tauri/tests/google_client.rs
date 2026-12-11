@@ -1,4 +1,4 @@
-//! Calendar API client against wiremock (docs/08 F2-T3): pagination, nextSyncToken, 410,
+//! Calendar API client against wiremock (docs/05 section 2): pagination, nextSyncToken, 410,
 //! backoff on 429 and 403 usageLimits, query parameters of every write.
 
 mod common;

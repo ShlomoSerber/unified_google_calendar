@@ -210,7 +210,7 @@ pub fn tick(conn: &Connection, now: i64) -> Result<Vec<Due>, AppError> {
     Ok(due)
 }
 
-/// `reminders::start` per docs/08 section 12.
+/// `reminders::start` per docs/02 section 11.
 pub fn start(app: tauri::AppHandle) {
     tauri::async_runtime::spawn(async move {
         let mut interval = tokio::time::interval(std::time::Duration::from_secs(TICK_SECS));

@@ -154,7 +154,7 @@ pub fn meet_link(hangout_link: Option<&str>, conference: Option<&str>) -> Option
         .map(str::to_string)
 }
 
-/// Dial-in entry of `conferenceData` (the popup's "Join by phone" row, docs/99 F7-T3).
+/// Dial-in entry of `conferenceData` (the popup's "Join by phone" row, docs/11 section 9).
 fn conference_phone(conference: Option<&str>) -> Option<ConferencePhone> {
     let conf: Value = serde_json::from_str(conference?).ok()?;
     let entries = conf.get("entryPoints")?.as_array()?;

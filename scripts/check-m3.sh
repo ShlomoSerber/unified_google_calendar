@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Gate of the Material 3 transition (docs/12-plan-m3.md section 7). Passes only when every task
-# of the plan is done: the M3 pipeline is the sole source of visual values, the Google-replica
-# tooling is gone, and the usual checks are green.
+# UI gate (docs/10 section 1): the M3 pipeline is the sole source of visual values, the
+# Google-replica tooling stays gone, the usual checks are green and the release is in place.
 # Usage: bash scripts/check-m3.sh
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -11,7 +10,7 @@ fail=0
 step() { printf '\n== %s\n' "$1"; }
 run() { if "$@"; then echo "ok: $*"; else echo "FAIL: $*"; fail=1; fi; }
 need_file() { if [ -e "$1" ]; then echo "ok: $1"; else echo "FAIL: missing $1"; fail=1; fi; }
-must_not_exist() { if [ -e "$1" ]; then echo "FAIL: $1 must be deleted (docs/99, 2026-09-16)"; fail=1; else echo "ok: gone $1"; fi; }
+must_not_exist() { if [ -e "$1" ]; then echo "FAIL: $1 must not exist (docs/11)"; fail=1; else echo "ok: gone $1"; fi; }
 must_not_grep() { if grep -rqE "$1" $2 2>/dev/null; then echo "FAIL: '$1' still present in $2"; grep -rnE "$1" $2 | head -5; fail=1; else echo "ok: no '$1' in $2"; fi; }
 
 step "generated tokens are current"
@@ -39,7 +38,6 @@ must_not_exist src/event/QuickCreate.css
 must_not_exist src-tauri/src/commands/dev.rs
 must_not_exist .claude/skills/measure-component
 must_not_exist src-tauri/resources/fonts/GoogleMaterialIcons-subset.woff2
-need_file docs/design/google/README.md
 need_file src-tauri/resources/fonts/MaterialSymbolsOutlined-subset.woff2
 need_file docs/design/m3/icons.txt
 
@@ -65,13 +63,12 @@ run npm test --silent -- --run
 
 step "release"
 v="$(node -p "require('./package.json').version")"
-# The transition closed at 0.2.0; every later delivery bumps the version (docs/10 section 7).
+# Every delivery bumps the version (docs/10 section 4).
 for f in src-tauri/tauri.conf.json src-tauri/Cargo.toml; do
   grep -q "\"\?version\"\? *[:=] *\"$v\"" "$f" && echo "ok: $f at $v" || { echo "FAIL: $f is not at $v (scripts/bump-version.sh $v)"; fail=1; }
 done
 ls src-tauri/target/release/bundle/deb/*_"$v"_*.deb >/dev/null 2>&1 && echo "ok: .deb $v present" || { echo "FAIL: no $v .deb in src-tauri/target/release/bundle/deb"; fail=1; }
-grep -q "| M6 |" docs/99-decisiones.md && echo "ok: RAM row for M6" || { echo "FAIL: add the M6 RAM row to docs/99-decisiones.md"; fail=1; }
 
 step "result"
-if [ $fail -eq 0 ]; then echo "M3 TRANSITION GATE PASSED"; else echo "M3 TRANSITION GATE FAILED"; fi
+if [ $fail -eq 0 ]; then echo "M3 GATE PASSED"; else echo "M3 GATE FAILED"; fi
 exit $fail

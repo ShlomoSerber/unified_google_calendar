@@ -82,7 +82,7 @@ pub struct ViewOccurrence {
     pub is_local: bool,
     /// `opaque` | `transparent`
     pub transparency: Option<String>,
-    /// Shown as the chip's third line, like Google (docs/99 F4-T4).
+    /// Shown as the chip's third line, like Google (docs/02 section 5).
     pub location: Option<String>,
 }
 
@@ -278,7 +278,7 @@ pub const EVENT_CALENDAR_UPDATED: &str = "calendar:updated";
 pub const EVENT_SYNC_STATUS: &str = "sync:status";
 pub const EVENT_ACCOUNT_CHANGED: &str = "account:changed";
 pub const EVENT_WINDOW_SHOW_EVENT: &str = "window:show-event";
-/// Emitted at every minute boundary so the now line moves without a JS timer (docs/99 F4-T4).
+/// Emitted at every minute boundary so the now line moves without a JS timer (docs/02 section 5).
 pub const EVENT_CLOCK_MINUTE: &str = "clock:minute";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

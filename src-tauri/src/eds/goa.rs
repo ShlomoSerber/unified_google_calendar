@@ -1,5 +1,5 @@
 //! GNOME Online Accounts: turn Calendar off for Google accounts so the panel does not show
-//! events twice. See docs/06-integracion-gnome.md section 4.6. Implemented in F6-T4.
+//! events twice. See docs/06-integracion-gnome.md section 4.6.
 
 use std::collections::HashMap;
 

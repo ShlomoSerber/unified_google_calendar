@@ -14,7 +14,7 @@ use crate::commands::types::{CalendarUpdated, EVENT_CALENDAR_UPDATED};
 use crate::db::DbHandle;
 use crate::error::AppError;
 
-/// `eds::mirror_calendars` per docs/08 section 12.
+/// `eds::mirror_calendars` per docs/02 section 11.
 pub async fn mirror_calendars(
     _app: &AppHandle,
     calendar_keys: &[(String, String)],
@@ -24,7 +24,7 @@ pub async fn mirror_calendars(
     mirror::mirror_calendars(&eds, &db, calendar_keys).await
 }
 
-/// `eds::remove_account_sources` per docs/08 section 12.
+/// `eds::remove_account_sources` per docs/02 section 11.
 pub async fn remove_account_sources(_app: &AppHandle, account_id: &str) -> Result<(), AppError> {
     let eds = dbus::Eds::connect().await?;
     let db = crate::db::handle()?;

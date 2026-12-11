@@ -282,7 +282,7 @@ pub async fn add_account(app: tauri::AppHandle) -> CmdResult<types::AccountInfo>
     Ok(info)
 }
 
-/// Subscribe a read-only calendar by its secret iCal address (docs/99 "Calendarios iCal por URL").
+/// Subscribe a read-only calendar by its secret iCal address (docs/05 section 7).
 #[tauri::command]
 pub async fn add_ical_calendar(
     app: tauri::AppHandle,

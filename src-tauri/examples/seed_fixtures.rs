@@ -2,7 +2,7 @@
 //! in a Google account already added to the app, using the app's own stored tokens.
 //! Usage: cargo run --example seed_fixtures -- <account_email> [--delete]
 //! `--delete` removes the fixture calendar instead. Never touches other calendars.
-//! Palette measurement (docs/04 section 7): `--calendar-color <1..24|get>` reads or sets the
+//! Palette measurement (docs/11 section 6): `--calendar-color <1..24|get>` reads or sets the
 //! fixture calendar's `calendarList` colorId; the colour events (one per event colorId) are
 //! part of the regular seed, two weeks after the reference week.
 

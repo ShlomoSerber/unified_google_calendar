@@ -1,4 +1,4 @@
-//! Live check of the Evolution Data Server mirror (docs/08 F6-T3). Needs a GNOME session bus
+//! Live check of the Evolution Data Server mirror (docs/06 section 4). Needs a GNOME session bus
 //! with evolution-source-registry running, so it is `#[ignore]` by default:
 //! `cargo test --test eds_live -- --ignored`. It creates and removes one `ugc-*` source.
 

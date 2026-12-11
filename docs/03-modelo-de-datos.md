@@ -8,7 +8,7 @@ SQLite, un archivo `~/.local/share/unified-google-calendar/data.db`, modo WAL, `
 -- migración 0001
 CREATE TABLE accounts (
   id            TEXT PRIMARY KEY,           -- 'local' o el `sub` del id_token de Google
-  kind          TEXT NOT NULL,              -- 'local' | 'google'
+  kind          TEXT NOT NULL,              -- 'local' | 'google' | 'ical'
   email         TEXT,                       -- NULL para local
   display_name  TEXT NOT NULL,              -- 'This computer' para local
   sort_order    INTEGER NOT NULL DEFAULT 0,
@@ -139,7 +139,7 @@ La cuenta `local` y su calendario `local-personal` se crean en la migración 000
 | `event.recurrence[]` | `recurrence` | Guardar líneas tal cual. |
 | `event.recurringEventId` | `recurring_event_id` | La fila es una excepción. |
 | `event.status = cancelled` | `status` | Se guarda. Si es una excepción cancelada, la ocurrencia del master en `originalStartTime` no se materializa. Si es un master cancelado, se borran todas sus ocurrencias. |
-| `event.colorId` | `color_id` | Se resuelve a hex con la paleta moderna de `04-fidelidad-visual.md`, nunca con `colors.get`. |
+| `event.colorId` | `color_id` | Se resuelve a hex con la paleta de `11-material3.md` sección 6, nunca con `colors.get`. |
 | `event.attendees[]` | `attendees` JSON | Al hacer `patch` se manda el array completo porque Google reemplaza arrays. |
 | `event.hangoutLink` | `hangout_link` | Link directo de Meet. |
 | `event.conferenceData` | `conference` JSON | `entryPoints[].uri` para el botón Join. |
@@ -172,7 +172,11 @@ La cuenta `local` y su calendario `local-personal` se crean en la migración 000
 | borrar `following` | `update` del master con `UNTIL`. | Igual. |
 | borrar `all` | `events.delete` del master. | Borrar master, excepciones y ocurrencias en cascada. |
 
-El id de instancia de Google se construye como `master.id + "_" + start en UTC con formato YYYYMMDDTHHMMSSZ`. Para masters de día completo el sufijo es `YYYYMMDD`. Si en la implementación aparece un caso donde el sufijo no coincide, se usa `events.instances` con `originalStart` para obtener el id real y se registra en `99-decisiones.md`.
+El id de instancia de Google se construye como `master.id + "_" + start en UTC con formato YYYYMMDDTHHMMSSZ`. Para masters de día completo el sufijo es `YYYYMMDD`. Antes de escribir sobre el id construido, la app hace `events.get` sobre él; si responde 404, usa `events.instances?originalStart=` para obtener el id real. Así nunca hay un intento de escritura fallido.
+
+Al editar `all` desde una instancia, la app desplaza la serie por el mismo delta que el usuario aplicó a la instancia, en Google y en local, y borra las excepciones si cambió la hora, igual que Google.
+
+El cuerpo de un RSVP toma el array `attendees` de `raw` del master cuando la ocurrencia no tiene excepción propia.
 
 ## 5. Deduplicación entre cuentas
 
@@ -191,13 +195,13 @@ Dos ocurrencias no de día completo están en conflicto si se solapan en el tiem
 
 ## 7. Mover entre cuentas
 
-`move_event_account(event_id, target_calendar_id)`:
+`move_event_account(occurrence_id, target_account_id, target_calendar_id)`:
 
 - Google a Google, misma cuenta: `events.move`. Solo `event_type = default`.
 - Google a Google, distinta cuenta: `events.import` en destino con el mismo `iCalUID`, `sendUpdates=none`, `conferenceDataVersion=1`. Si responde 200, `events.delete` en origen con `sendUpdates=none`. Si el delete falla, se deja el duplicado y se informa.
 - Local a Google: `events.insert` en destino con `iCalUID` local. Luego borrar la fila local.
 - Google a local: copiar campos a una fila local nueva con `ical_uid` nuevo, borrar en Google con `sendUpdates=none`. Los invitados se pierden y la UI lo avisa antes de confirmar.
-- Recurrentes: se mueve el master completo. `this` y `following` no aplican al mover en la versión 1.
+- Recurrentes: se mueve el master completo. `this` y `following` no aplican al mover en la versión 1. Entre cuentas distintas viaja solo el master: `events.import` no acepta excepciones, así que las excepciones del master se pierden.
 
 ## 8. Recordatorios
 

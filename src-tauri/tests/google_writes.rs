@@ -1,4 +1,4 @@
-//! Insert/update/delete of single events against wiremock (docs/08 F3-T1): query params
+//! Insert/update/delete of single events against wiremock (docs/05 section 2.3): query params
 //! (`conferenceDataVersion=1`, `sendUpdates` rule) and bodies built from `events.raw`.
 
 #![allow(dead_code)]

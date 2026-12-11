@@ -1,4 +1,4 @@
-//! Moving events between calendars and accounts (docs/08 F3-T4): the four paths of
+//! Moving events between calendars and accounts (docs/03 section 7): the four paths of
 //! docs/03 section 7.
 
 #![allow(dead_code)]

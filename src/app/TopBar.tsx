@@ -9,13 +9,13 @@ import './TopBar.css';
 
 // The top bar (docs/11 section 7 and section 9): drawer toggle, range title, previous/next,
 // Today, the view button with its menu, then Help (README) and Settings at the right. The set
-// of controls is the user's (docs/99, 2026-09-15): nothing that does not work in version 1.
+// of controls is the user's (docs/01 section 4): nothing that does not work in version 1.
 
 const VIEW_LABEL: Record<ViewKind, string> = { day: 'Day', week: 'Week', month: 'Month', year: 'Year', agenda: 'Schedule' };
 const VIEW_UNIT: Record<ViewKind, string> = { day: 'day', week: 'week', month: 'month', year: 'year', agenda: 'week' };
 
 // Only the views that exist: no "4 days", no shortcut letters (keyboard shortcuts are version
-// 2) and no toggles (docs/99, 2026-09-15).
+// 2) and no toggles (docs/01 section 4).
 const VIEWS: { label: string; view: ViewKind }[] = [
   { label: 'Day', view: 'day' },
   { label: 'Week', view: 'week' },

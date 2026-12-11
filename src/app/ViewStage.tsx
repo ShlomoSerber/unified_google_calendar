@@ -3,7 +3,7 @@ import { ms } from '../lib/motion';
 import { MOTION } from '../styles/motion';
 import type { ViewKind } from '../state/ui';
 
-// The main area's motion (docs/04 section 10, measurements/animations.md): a date change slides
+// The main area's motion (docs/11 section 10): a date change slides
 // the new grid in from the side of travel (nav_next: +56px → 0 with opacity 0 → 1, 200 ms); a
 // view change cross-fades the old view out while the new one fades in (200 ms), so the old view
 // stays mounted, inert, for that long. Each view renders in an absolute layer over .app-main.

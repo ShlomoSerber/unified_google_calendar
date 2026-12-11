@@ -29,7 +29,7 @@ pub struct AccountTokens {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct TokenFile {
     pub accounts: BTreeMap<String, AccountTokens>,
-    /// Secret iCal addresses by account id (docs/99 "Calendarios iCal por URL").
+    /// Secret iCal addresses by account id (docs/02 section 7).
     #[serde(default)]
     pub ical_urls: BTreeMap<String, String>,
 }

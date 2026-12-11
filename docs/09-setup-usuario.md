@@ -1,10 +1,10 @@
 # 09 — Setup que hace el usuario a mano
 
-Estos pasos los hace el usuario, no el modelo que implementa. El modelo puede pedirle que los ejecute cuando la fase lo requiera. Cada paso dice en qué fase de `08-plan-de-implementacion.md` hace falta.
+Estos pasos los hace el usuario, no el modelo que implementa. El modelo puede pedirle que los ejecute cuando hagan falta.
 
 ## A. Proyecto en Google Cloud y credenciales OAuth
 
-Hace falta en la fase 2. Se hace con la cuenta de trabajo. Si el paso A5 no permite "External", repetir todo con el Gmail personal.
+Se hace con la cuenta de trabajo. Si el paso A5 no permite "External", repetir todo con el Gmail personal.
 
 1. Entrar a https://console.cloud.google.com con la cuenta de trabajo. Crear un proyecto nuevo llamado `unified-google-calendar`.
 2. Menú → APIs & Services → Library. Buscar "Google Calendar API" y habilitarla.
@@ -30,7 +30,7 @@ Si una cuenta Workspace muestra "Access blocked: Authorization Error" con `Error
 
 ## B. Tailscale y Funnel
 
-Hace falta en la fase 5. Sin esto la app funciona con polling cada 60 s.
+Sin esto la app funciona con polling cada 60 s.
 
 1. Instalar Tailscale con el repo oficial para Ubuntu 25.04:
 
@@ -91,20 +91,10 @@ Google documenta que la verificación de dominio para push "ya no es necesaria".
 
 ## D. Online Accounts de GNOME
 
-Hace falta en la fase 6. La app lo ofrece hacer sola. Si el usuario prefiere hacerlo a mano:
+La app lo ofrece hacer sola. Si el usuario prefiere hacerlo a mano:
 
 Settings → Online Accounts → cada cuenta de Google → apagar el interruptor **Calendar**. El correo y los contactos siguen. Así el panel de GNOME muestra solo lo que escribe la app y no duplica eventos.
 
 ## E. Feriados de Argentina
 
-Hace falta en la fase 3. La app lo hace sola la primera vez que se agrega una cuenta Gmail personal: suscribe `en.ar#holiday@group.v.calendar.google.com` con `calendarList.insert`. Si el usuario prefiere otra cuenta, puede cambiarlo en Settings. También se puede hacer a mano en calendar.google.com → Other calendars → Browse calendars of interest → Regional holidays → Argentina.
-
-## F. Perfil de Chrome para medir la UI
-
-Hace falta en la fase 4 y en la 7. Ver `04-fidelidad-visual.md` sección 2. Resumen:
-
-```bash
-google-chrome --user-data-dir="$HOME/.chrome-measure" --window-size=1440,900 https://calendar.google.com
-```
-
-Iniciar sesión una vez con la cuenta principal, ajustar Settings de Google Calendar como dice el documento 04 y crear los eventos de prueba de `docs/design/fixture-events.md`.
+La app lo hace sola la primera vez que se agrega una cuenta Gmail personal: suscribe `en.ar#holiday@group.v.calendar.google.com` con `calendarList.insert`. Si el usuario prefiere otra cuenta, puede cambiarlo en Settings. También se puede hacer a mano en calendar.google.com → Other calendars → Browse calendars of interest → Regional holidays → Argentina.

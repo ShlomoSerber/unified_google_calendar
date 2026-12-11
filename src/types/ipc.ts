@@ -251,5 +251,5 @@ export const EVENT_CALENDAR_UPDATED = 'calendar:updated';
 export const EVENT_SYNC_STATUS = 'sync:status';
 export const EVENT_ACCOUNT_CHANGED = 'account:changed';
 export const EVENT_WINDOW_SHOW_EVENT = 'window:show-event';
-/** Emitted by Rust at every minute boundary; payload is the UTC timestamp (docs/99 F4-T4). */
+/** Emitted by Rust at every minute boundary; payload is the UTC timestamp (docs/02 section 5). */
 export const EVENT_CLOCK_MINUTE = 'clock:minute';

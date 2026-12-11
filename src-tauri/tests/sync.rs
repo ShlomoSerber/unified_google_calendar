@@ -1,4 +1,4 @@
-//! Sync engine against wiremock (docs/08 F2-T4): full sync of two pages, incremental with a
+//! Sync engine against wiremock (docs/05 section 2): full sync of two pages, incremental with a
 //! cancelled event and a new exception, 410 Gone that wipes and re-runs the full sync, and
 //! the calendarList flow through `Engine::sync_account`.
 

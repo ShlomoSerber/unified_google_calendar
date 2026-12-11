@@ -74,7 +74,7 @@ pub fn handle() -> Result<DbHandle, AppError> {
         .ok_or_else(|| AppError::Db("database not initialised".into()))
 }
 
-/// Run `f` on the database thread. Signature from docs/08 section 12.
+/// Run `f` on the database thread. Signature from docs/02 section 11.
 pub async fn call<R, F>(f: F) -> Result<R, AppError>
 where
     R: Send + 'static,

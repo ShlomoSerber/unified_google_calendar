@@ -305,7 +305,7 @@ pub fn next_event(conn: &Connection, now: i64) -> Result<Option<NextEvent>, AppE
     }))
 }
 
-/// `tray::build` per docs/08 section 12.
+/// `tray::build` per docs/02 section 11.
 pub fn build(app: &AppHandle) -> Result<(), AppError> {
     let err = |e: tauri::Error| AppError::Invalid(format!("tray: {e}"));
     let next =
@@ -363,7 +363,7 @@ pub fn tick_title(title: &str, tick: u32) -> String {
     }
 }
 
-/// `tray::set_next_event` per docs/08 section 12: title next to the icon and the menu line.
+/// `tray::set_next_event` per docs/02 section 11: title next to the icon and the menu line.
 pub fn set_next_event(app: &AppHandle, label: Option<String>) {
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
         let _ = tray.set_title(label.clone());

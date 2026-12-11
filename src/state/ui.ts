@@ -31,7 +31,7 @@ export interface UiState {
   /** A second dialog stacked over `dialog` (recurrence and scope dialogs opened from a form). */
   overlay: Dialog;
   sidebarOpen: boolean;
-  /** Direction of the last date change, for the navigation slide (docs/04 section 10). */
+  /** Direction of the last date change, for the navigation slide (docs/11 section 10). */
   navDir: 1 | -1;
   /** Snackbar (component 24): the text of the operation in flight or just finished, or null. */
   notice: { text: string; busy: boolean } | null;

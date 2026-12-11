@@ -296,7 +296,7 @@ async fn ensure_source(eds: &Eds, uid: &str, display: &str, color: &str) -> Resu
     }
 }
 
-/// Mirror the given calendars (docs/08 section 12 `mirror_calendars`).
+/// Mirror the given calendars (docs/02 section 11 `mirror_calendars`).
 pub async fn mirror_calendars(
     eds: &Eds,
     db: &DbHandle,
@@ -352,7 +352,7 @@ pub async fn mirror_calendars(
     Ok(())
 }
 
-/// Remove the sources of an account (docs/08 section 12 `remove_account_sources`). Call it
+/// Remove the sources of an account (docs/02 section 11 `remove_account_sources`). Call it
 /// before the account rows are deleted, so the calendar list is still known.
 pub async fn remove_account_sources(
     eds: &Eds,

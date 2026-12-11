@@ -13,7 +13,7 @@
     "contrast_level": 0,
     "source": "https://github.com/material-foundation/material-color-utilities/blob/main/typescript/README.md",
     "custom_colors": {
-      "_note": "Calendar and event colors the backend stores (Google's classic calendar palette hex and the 11 modern event colorIds, docs/04 section 7 historical). gen-m3-tokens.mjs derives an M3 custom color from each with a tonal palette of the colour's own hue and chroma (tones 40/90/10 light, 80/30/90 dark) and emits per theme: color (chip border and calendar dot), container (chip background), onContainer (chip text). Unknown hex at runtime falls back to color-mix (docs/11 section 6).",
+      "_note": "Calendar and event colors the backend stores (Google's classic calendar palette hex and the 11 modern event colorIds). gen-m3-tokens.mjs derives an M3 custom color from each with a tonal palette of the colour's own hue and chroma (tones 40/90/10 light, 80/30/90 dark) and emits per theme: color (chip border and calendar dot), container (chip background), onContainer (chip text). Unknown hex at runtime falls back to color-mix (docs/11 section 6).",
       "calendar_classic": ["#ac725e", "#d06b64", "#f83a22", "#fa573c", "#ff7537", "#ffad46", "#42d692", "#16a765", "#7bd148", "#b3dc6c", "#fbe983", "#fad165", "#92e1c0", "#9fe1e7", "#9fc6e7", "#4986e7", "#9a9cff", "#b99aff", "#c2c2c2", "#cabdbf", "#cca6ac", "#f691b2", "#cd74e6", "#a47ae2"],
       "event_modern": {
         "1": { "name": "Lavender", "hex": "#7986cb" },
@@ -154,7 +154,7 @@
     "divider_source": "https://m3.material.io/components/divider/specs",
     "divider_width_note": "Thickness of every hairline of the app (hour lines, column borders, cell borders): the M3 divider thickness, 1 dp.",
     "now_line_height": "1px",
-    "now_line_height_note": "User decision 2026-09-15 (docs/99): thin line, today only.",
+    "now_line_height_note": "User decision: thin line, today only.",
     "now_dot_size": "12px",
     "mini_cal_cell": "32px",
     "mini_cal_header_height": "40px",

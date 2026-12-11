@@ -99,7 +99,7 @@ pub fn delete_account(conn: &Connection, id: &str) -> Result<usize, AppError> {
     )?)
 }
 
-/// Insert an iCal subscription account (docs/99 "Calendarios iCal por URL").
+/// Insert an iCal subscription account (docs/05 section 7).
 pub fn insert_ical_account(
     conn: &Connection,
     id: &str,

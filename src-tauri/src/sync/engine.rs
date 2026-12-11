@@ -250,7 +250,7 @@ pub fn engine() -> Result<Arc<Engine>, AppError> {
         .ok_or_else(|| AppError::Db("sync engine not started".into()))
 }
 
-/// `sync::start` per docs/08 section 12: install the engine, run the tick consumer and the
+/// `sync::start` per docs/02 section 11: install the engine, run the tick consumer and the
 /// initial sync (docs/05 section 6). Push channels, polling and the sleep listener are added
 /// in phase 5.
 pub fn start(app: tauri::AppHandle) -> mpsc::Sender<SyncTick> {
@@ -284,7 +284,7 @@ pub fn start(app: tauri::AppHandle) -> mpsc::Sender<SyncTick> {
     engine.ticks()
 }
 
-/// Contract wrappers of docs/08 section 12.
+/// Contract wrappers of docs/02 section 11.
 pub async fn full_sync_calendar_app(
     _app: &tauri::AppHandle,
     account_id: &str,

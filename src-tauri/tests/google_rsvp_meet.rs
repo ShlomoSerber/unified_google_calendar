@@ -1,4 +1,4 @@
-//! Guests, RSVP and Meet (docs/08 F3-T3): `patch` with the full attendee array, Meet
+//! Guests, RSVP and Meet (docs/03 section 2): `patch` with the full attendee array, Meet
 //! `createRequest` and polling while the conference is `pending`.
 
 #![allow(dead_code)]

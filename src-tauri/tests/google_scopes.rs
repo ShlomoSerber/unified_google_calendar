@@ -1,4 +1,4 @@
-//! Recurrence scopes against Google (docs/08 F3-T2): `this` on the instance id with the
+//! Recurrence scopes against Google (docs/03 section 4): `this` on the instance id with the
 //! `events.instances` fallback, `following` with `UNTIL` + new master, `all` on the master.
 
 #![allow(dead_code)]

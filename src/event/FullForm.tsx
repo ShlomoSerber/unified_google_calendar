@@ -15,7 +15,7 @@ import { DatePicker } from './DatePicker';
 import './FullForm.css';
 
 // The event form (docs/11 section 7): an md-dialog of 640 px with only what works in version 1
-// (docs/99, 2026-09-15): title, dates with pickers, times, all day, repeat, Google Meet,
+// (docs/11 section 9): title, dates with pickers, times, all day, repeat, Google Meet,
 // location, description, calendar, colour, busy/free, visibility and notifications. Guests,
 // attachments, rich text and meeting notes are out of scope.
 

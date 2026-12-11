@@ -6,7 +6,7 @@ import type { AccountInfo, CalendarInfo } from '../types/ipc';
 import { Tooltip } from './Tooltip';
 import './CalendarList.css';
 
-// The calendar list of the drawer (docs/11 section 7), grouped by account (docs/08 F4-T3):
+// The calendar list of the drawer (docs/11 section 7), grouped by account (docs/11 section 9):
 // every Google account gets a collapsible section titled with the account; iCal and local
 // calendars share "Other calendars", whose "+" opens the Add calendar dialog. Each row is a
 // pill with a checkbox in the calendar's colour (docs/11 section 6).

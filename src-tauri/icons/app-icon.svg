@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
-  <!-- Own icon for Unified Google Calendar (docs/04 section 9): same style as the
+  <!-- Own icon for Unified Google Calendar (docs/07 section 7): same style as the
        claude_code_display_plugin icon — solid orange rounded square with one white glyph
        outlined in black. Glyph: Material Design Icons "calendar-multiple" (Apache-2.0). -->
   <rect x="16" y="16" width="480" height="480" rx="112" fill="#D97757"/>

@@ -119,7 +119,9 @@ Validación del POST:
 1. `X-Goog-Channel-ID` existe en `channels`. Si no, `404`.
 2. `X-Goog-Channel-Token` es igual a `channels.token` comparado en tiempo constante. Si no, `404`.
 3. `X-Goog-Resource-State`: `sync` se ignora y registra en `sync_log`. `exists` y `not_exists` encolan `SyncTick`.
-4. El cuerpo se descarta sin leer. Límite 64 KB.
+4. El cuerpo se descarta sin leer. Límite 64 KB, aplicado con `DefaultBodyLimit` de axum.
+
+Rate limit: tabla en memoria por IP (`X-Forwarded-For` de Tailscale, o la IP del peer) con ventana fija de 60 s.
 
 Tailscale reenvía las cabeceras `X-Goog-*` sin tocarlas y agrega `X-Forwarded-For` y `Tailscale-Funnel-Request`. Con el mount en `/` el path llega intacto. Con `--set-path` Tailscale recorta el prefijo, por eso el Funnel se monta en `/`.
 
@@ -142,7 +144,7 @@ POST /calendars/{calendarId}/events/watch
 - Guardar `id`, `resourceId`, `token`, `expiration` en `channels`.
 - Renovación: una tarea cada hora busca canales con `expiration_ts < now + 24h`, crea uno nuevo primero y después llama `channels.stop` sobre el viejo. Google no renueva solo.
 - Al quitar una cuenta: `channels.stop` de todos sus canales.
-- Si `watch` responde error de webhook no autorizado, la app registra el error, pone `push_enabled=false` y sigue con polling. El mensaje en Settings dice qué pasó y enlaza a `09-setup-usuario.md` sección de verificación de dominio.
+- Si `watch` responde 400, o su `reason` menciona webhook, push, unauthorized o domain, la app registra el error, pone `push_enabled=false`, guarda el mensaje en `settings.push_error` y sigue con polling. El mensaje en Settings dice qué pasó y enlaza a `09-setup-usuario.md` sección de verificación de dominio.
 
 ### 3.4 Encolado
 
@@ -153,7 +155,7 @@ POST /calendars/{calendarId}/events/watch
 Google avisa que los push no son 100% confiables. Por eso:
 
 - Polling de respaldo: incremental de todos los calendarios cada 10 minutos cuando `push_enabled=true`, cada 60 segundos cuando `push_enabled=false`.
-- Al despertar: `sync::sleep` escucha `PrepareForSleep` de `org.freedesktop.login1.Manager` por `zbus`. Al recibir `false` corre incremental de todo y la revisión de canales.
+- Al despertar: `sync::sleep` escucha `PrepareForSleep` de `org.freedesktop.login1.Manager` por `zbus`. Al recibir `false` corre incremental de todo y la revisión de canales. Si no hay bus de sistema, solo queda el registro en el log y el polling.
 - Al arrancar: incremental de todo.
 - `sync_now` desde la UI: incremental de todo.
 
@@ -182,3 +184,12 @@ El texto de la barra superior toma el estado más grave entre las cuentas.
 6. Arrancar el temporizador de respaldo y el listener de suspensión.
 
 Nada de esto bloquea la creación de la ventana. La UI arranca con lo que hay en SQLite.
+
+## 7. Calendarios iCal por URL
+
+Una cuenta `kind = 'ical'` por URL, con un único calendario `access_role = 'reader'` (`01` R3.4).
+
+- La app descarga y parsea el feed en cada ciclo del polling de respaldo (60 s sin push, 10 min con push). `If-None-Match` y un hash del cuerpo evitan reprocesar un feed sin cambios.
+- El parser es propio (`src-tauri/src/sync/ics.rs`) y cubre VEVENT, RRULE, EXDATE, RDATE, RECURRENCE-ID, TZID IANA, día completo, STATUS, ATTENDEE y ORGANIZER.
+- El enlace de Meet sale de `X-GOOGLE-CONFERENCE`; si falta, se busca en LOCATION y DESCRIPTION.
+- Sin escritura, sin RSVP, sin mover eventos desde ese calendario y sin canales push. Vista, popup, conflictos, recordatorios, espejo EDS y bandeja funcionan igual que con Google.

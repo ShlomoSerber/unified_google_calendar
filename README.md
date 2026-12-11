@@ -20,7 +20,7 @@ ls src-tauri/target/release/bundle/deb/
 
 Development: `npm run tauri dev`. Checks: `cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings`,
 `cargo test --manifest-path src-tauri/Cargo.toml`, `npm run lint && npm run typecheck && npm test`.
-Phase gates: `bash scripts/check-phase.sh <N>`.
+UI gate: `bash scripts/check-m3.sh`.
 
 Visual system (`docs/11-material3.md`): every colour, size, type role, shape, motion and elevation
 value comes from `docs/design/m3/theme.json`; `node scripts/gen-m3-tokens.mjs` turns it into
@@ -49,5 +49,5 @@ bash scripts/uninstall-data.sh   # removes config, database, tokens, logs and th
 
 - `src-tauri/` Rust backend: `auth`, `google`, `sync`, `db`, `recurrence`, `commands`, `reminders`, `tray`, `webhook`, `eds`.
 - `src/` React frontend: `app`, `views`, `event`, `components`, `ipc`, `state`, `styles`, `types`.
-- `docs/design/m3/theme.json` Material 3 tokens → `src/styles/` generated files (`node scripts/gen-m3-tokens.mjs`); `docs/design/google/` is the historical record of the previous Google-replica UI.
-- `scripts/` phase gates, the M3 gate, RAM and EDS checks.
+- `docs/design/m3/theme.json` Material 3 tokens → `src/styles/` generated files (`node scripts/gen-m3-tokens.mjs`).
+- `scripts/` the M3 UI gate, the privacy gate, RAM and EDS checks.

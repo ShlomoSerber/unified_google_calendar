@@ -1,4 +1,4 @@
-//! Modern event palette by `colorId`. See docs/04-fidelidad-visual.md section 7 and
+//! Modern event palette by `colorId`. See docs/11-material3.md section 6 and
 //! docs/research/google-calendar-api.md section 8. `colors.get` returns the classic palette,
 //! so the UI never calls it: ids map to these hex values.
 

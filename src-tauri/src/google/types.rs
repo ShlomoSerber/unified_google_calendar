@@ -247,7 +247,7 @@ pub struct ColorDefinition {
     pub foreground: String,
 }
 
-/// `colors.get` resource. Not used for rendering (docs/04 section 7); kept for completeness.
+/// `colors.get` resource. Not used for rendering (docs/11 section 6); kept for completeness.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Default)]
 pub struct Colors {
     #[serde(default)]
